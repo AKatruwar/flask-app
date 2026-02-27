@@ -15,6 +15,13 @@ def test_index(client):
     assert resp.json["version"] == "1.0.0"
 
 
+def test_index_html(client):
+    resp = client.get("/", headers={"Accept": "text/html"})
+    assert resp.status_code == 200
+    assert "text/html" in resp.content_type
+    assert b"Task Tracker API" in resp.data
+
+
 def test_get_tasks(client):
     resp = client.get("/tasks")
     assert resp.status_code == 200

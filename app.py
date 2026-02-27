@@ -8,9 +8,124 @@ tasks = [
 ]
 
 
+def _wants_html() -> bool:
+    """Return True when the client explicitly prefers HTML over JSON."""
+    accepts_html = request.accept_mimetypes.accept_html
+    accepts_json = request.accept_mimetypes.accept_json
+    html_quality = request.accept_mimetypes["text/html"]
+    json_quality = request.accept_mimetypes["application/json"]
+    return accepts_html and (not accepts_json or html_quality >= json_quality)
+
+
 @app.route("/")
 def index():
-    return jsonify({"message": "Task Tracker API", "version": "1.0.0"})
+    payload = {"message": "Task Tracker API", "version": "1.0.0"}
+
+    if _wants_html():
+        return """<!doctype html>
+<html lang=\"en\">
+<head>
+  <meta charset=\"utf-8\">
+  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
+  <title>Task Tracker API</title>
+  <style>
+    :root {
+      --bg-start: #f9fafb;
+      --bg-end: #e9eff5;
+      --text: #0f172a;
+      --muted: #475569;
+      --card: #ffffff;
+      --border: #dbe2ea;
+      --accent: #1d4ed8;
+      --accent-soft: #dbeafe;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--text);
+      background: linear-gradient(160deg, var(--bg-start), var(--bg-end));
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+    }
+
+    main {
+      width: min(560px, 100%);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      padding: 2rem;
+      backdrop-filter: blur(4px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 0.75rem 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .tag {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.9rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    nav {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    a {
+      text-decoration: none;
+      color: var(--accent);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.45rem 0.75rem;
+      font-weight: 600;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+
+    a:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.15);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Task Tracker API</h1>
+    <p>A simple API for managing lightweight task lists. Use the links below to inspect endpoints.</p>
+    <span class=\"tag\">v1.0.0</span>
+    <nav>
+      <a href=\"/tasks\">View Tasks</a>
+      <a href=\"/health\">Health Check</a>
+    </nav>
+  </main>
+</body>
+</html>"""
+
+    return jsonify(payload)
 
 
 @app.route("/tasks", methods=["GET"])
