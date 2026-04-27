@@ -119,6 +119,7 @@ def index():
     <span class=\"tag\">v1.0.0</span>
     <nav>
       <a href=\"/tasks\">View Tasks</a>
+      <a href=\"/about\">About</a>
       <a href=\"/health\">Health Check</a>
     </nav>
   </main>
@@ -126,6 +127,58 @@ def index():
 </html>"""
 
     return jsonify(payload)
+
+
+@app.route("/about")
+def about():
+    return """<!doctype html>
+<html lang=\"en\">
+<head>
+  <meta charset=\"utf-8\">
+  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
+  <title>About - Task Tracker API</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      color: #0f172a;
+      background: linear-gradient(160deg, #f9fafb, #e9eff5);
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+    }
+    main {
+      width: min(560px, 100%);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #dbe2ea;
+      border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      padding: 2rem;
+    }
+    h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); }
+    p { color: #475569; line-height: 1.6; }
+    a {
+      text-decoration: none;
+      color: #1d4ed8;
+      background: #fff;
+      border: 1px solid #dbe2ea;
+      border-radius: 10px;
+      padding: 0.45rem 0.75rem;
+      font-weight: 600;
+      display: inline-block;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>About Task Tracker</h1>
+    <p>This is a tiny Flask service that exposes a JSON API for managing tasks. It was deployed to a DigitalOcean Droplet using Docker Compose.</p>
+    <a href=\"/\">&larr; Back home</a>
+  </main>
+</body>
+</html>"""
 
 
 @app.route("/tasks", methods=["GET"])
